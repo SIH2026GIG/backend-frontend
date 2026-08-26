@@ -12,6 +12,7 @@ import DashboardOverview from "./pages/dashboard/DashboardOverview";
 import DashboardBookings from "./pages/dashboard/DashboardBookings";
 import DashboardWallet from "./pages/dashboard/DashboardWallet";
 import DashboardProfile from "./pages/dashboard/DashboardProfile";
+import WorkerDashboard from "./pages/dashboard/WorkerDashboard";
 import AdminOverview from "./pages/admin/AdminOverview";
 import AdminVerifyWorkers from "./pages/admin/AdminVerifyWorkers";
 import AdminWorkers from "./pages/admin/AdminWorkers";
@@ -38,6 +39,7 @@ function App() {
           <Route path="/dashboard/bookings" element={<DashboardBookings />} />
           <Route path="/dashboard/wallet" element={<DashboardWallet />} />
           <Route path="/dashboard/profile" element={<DashboardProfile />} />
+          <Route path="/worker-dashboard" element={<WorkerDashboard />} />
           <Route path="/admin-login" element={<AdminLogin />} />
           <Route path="/admin" element={<RequireAdminAuth><AdminOverview /></RequireAdminAuth>} />
           <Route path="/admin/verify" element={<RequireAdminAuth><AdminVerifyWorkers /></RequireAdminAuth>} />

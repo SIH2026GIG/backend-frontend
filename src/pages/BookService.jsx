@@ -9,6 +9,7 @@ import Footer from "../components/Footer";
 import BookingStepper from "../components/BookingStepper";
 import { services } from "../data/services";
 import { getRandomWorker } from "../data/workers";
+import { api, getCurrentUser } from "../lib/api";
 
 const timeSlots = ["9:00 AM", "11:00 AM", "1:00 PM", "3:00 PM", "5:00 PM", "7:00 PM"];
 const paymentOptions = [
@@ -48,7 +49,7 @@ export default function BookService() {
 
   const Icon = service.icon;
 
-  const goNext = () => {
+  const goNext = async () => {
     setError("");
     if (step === 1 && (!date || !time)) {
       setError("Please select a date and time.");
@@ -59,9 +60,34 @@ export default function BookService() {
       return;
     }
     if (step === 3) {
-      // Simulate booking confirmation + worker assignment
-      setWorker(getRandomWorker());
-      setStep(4);
+      try {
+        const user = getCurrentUser();
+        const booking = await api("/bookings", {
+          method: "POST",
+          body: JSON.stringify({
+            serviceId: service.id,
+            serviceName: service.name,
+            amount: service.price,
+            date,
+            time,
+            address,
+            notes,
+            payment,
+            customerId: user?.id,
+            customer: user?.name,
+          }),
+        });
+        setWorker({
+          name: booking.workerName,
+          rating: booking.workerRating || 4.8,
+          reviews: booking.workerReviews || 0,
+          phone: booking.workerPhone || "+91 90000 00000",
+        });
+        setStep(4);
+      } catch (err) {
+        setWorker(getRandomWorker());
+        setError(err.message);
+      }
       return;
     }
     setStep((s) => Math.min(s + 1, 4));

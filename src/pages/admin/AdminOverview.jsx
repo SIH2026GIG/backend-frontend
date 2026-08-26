@@ -1,20 +1,32 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Users, UserCheck, CalendarClock, Wallet, Building2, ArrowRight } from "lucide-react";
 import AdminLayout from "../../components/AdminLayout";
 import { platformStats, pendingApplications, allBookings } from "../../data/admin";
+import { api } from "../../lib/api";
 
 export default function AdminOverview() {
+  const [overview, setOverview] = useState({
+    platformStats,
+    pendingApplications,
+    bookings: allBookings,
+  });
+
+  useEffect(() => {
+    api("/admin/overview").then(setOverview).catch(() => null);
+  }, []);
+
   return (
     <AdminLayout>
       <h1 className="font-display font-bold text-2xl text-brand-black">Federation Overview</h1>
       <p className="text-sm text-brand-gray mt-1">Platform-wide stats across all cooperative societies.</p>
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
-        <StatCard icon={Users} label="Total Verified Workers" value={platformStats.totalWorkers.toLocaleString()} />
-        <StatCard icon={UserCheck} label="Pending Verifications" value={platformStats.pendingVerifications} highlight />
-        <StatCard icon={CalendarClock} label="Active Bookings" value={platformStats.activeBookings} />
-        <StatCard icon={Wallet} label="Monthly Revenue" value={platformStats.monthlyRevenue} />
-        <StatCard icon={Building2} label="Cooperative Societies" value={platformStats.totalCooperatives} />
+        <StatCard icon={Users} label="Total Verified Workers" value={overview.platformStats.totalWorkers.toLocaleString()} />
+        <StatCard icon={UserCheck} label="Pending Verifications" value={overview.platformStats.pendingVerifications} highlight />
+        <StatCard icon={CalendarClock} label="Active Bookings" value={overview.platformStats.activeBookings} />
+        <StatCard icon={Wallet} label="Monthly Revenue" value={overview.platformStats.monthlyRevenue} />
+        <StatCard icon={Building2} label="Cooperative Societies" value={overview.platformStats.totalCooperatives} />
       </div>
 
       {/* Pending verifications preview */}
@@ -26,7 +38,7 @@ export default function AdminOverview() {
           </Link>
         </div>
         <div className="bg-white rounded-2xl border border-black/10 divide-y divide-black/5">
-          {pendingApplications.slice(0, 3).map((app) => (
+          {overview.pendingApplications.slice(0, 3).map((app) => (
             <div key={app.id} className="flex items-center justify-between px-5 py-4">
               <div>
                 <p className="text-sm font-semibold text-brand-black">{app.name}</p>
@@ -49,7 +61,7 @@ export default function AdminOverview() {
           </Link>
         </div>
         <div className="bg-white rounded-2xl border border-black/10 divide-y divide-black/5">
-          {allBookings.slice(0, 3).map((b) => (
+          {overview.bookings.slice(0, 3).map((b) => (
             <div key={b.id} className="flex items-center justify-between px-5 py-4">
               <div>
                 <p className="text-sm font-semibold text-brand-black">{b.service}</p>

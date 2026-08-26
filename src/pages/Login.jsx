@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Mail, Lock, Eye, EyeOff, ArrowRight } from "lucide-react";
+import { Mail, Lock, Eye, EyeOff, ArrowRight, ShieldCheck } from "lucide-react";
 import AuthLayout from "../components/AuthLayout";
 import RoleToggle from "../components/RoleToggle";
+import { api, saveSession } from "../lib/api";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -15,7 +16,7 @@ export default function Login() {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
@@ -24,9 +25,16 @@ export default function Login() {
       return;
     }
 
-    // TODO: replace with real API call once backend is ready
-    console.log("Login attempt:", { role, ...form });
-    navigate("/dashboard");
+    try {
+      const session = await api("/auth/login", {
+        method: "POST",
+        body: JSON.stringify({ role, ...form }),
+      });
+      saveSession(session);
+      navigate(session.user.role === "worker" ? "/worker-dashboard" : "/dashboard");
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
   return (
@@ -95,6 +103,12 @@ export default function Login() {
           Create an account
         </Link>
       </p>
+      <Link
+        to="/admin-login"
+        className="mt-4 flex items-center justify-center gap-1.5 text-sm font-semibold text-brand-orange hover:text-brand-orange-dark"
+      >
+        <ShieldCheck size={15} /> Admin / Federation Staff Login
+      </Link>
     </AuthLayout>
   );
 }

@@ -2,13 +2,15 @@ import { useState } from "react";
 import { User, Mail, Phone, MapPin, LogOut, Save } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "../../components/DashboardLayout";
+import { getCurrentUser } from "../../lib/api";
 
 export default function DashboardProfile() {
   const navigate = useNavigate();
+  const currentUser = getCurrentUser();
   const [form, setForm] = useState({
-    name: "Priya Nair",
-    email: "priya.nair@example.com",
-    phone: "+91 98765 43210",
+    name: currentUser?.name || "Priya Nair",
+    email: currentUser?.email || "priya.nair@example.com",
+    phone: currentUser?.phone || "+91 98765 43210",
     address: "Plot No. 123, Kalinga Nagar, Bhubaneswar, Odisha",
   });
   const [saved, setSaved] = useState(false);
@@ -37,7 +39,7 @@ export default function DashboardProfile() {
           </div>
           <div>
             <p className="font-semibold text-brand-black">{form.name}</p>
-            <p className="text-sm text-brand-gray">Customer account</p>
+            <p className="text-sm text-brand-gray">{currentUser?.role === "worker" ? "Worker account" : "Customer account"}</p>
           </div>
         </div>
 

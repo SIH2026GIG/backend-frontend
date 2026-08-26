@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Menu, X } from "lucide-react";
+import { Menu, ShieldCheck, X } from "lucide-react";
 import Logo from "./Logo";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { useLanguage } from "../context/LanguageContext";
@@ -42,6 +42,9 @@ export default function Navbar() {
           <Link to="/login" className="text-sm font-semibold px-4 py-2 rounded-lg border border-black/15 hover:border-black/30 transition-colors">
             {t("nav_login")}
           </Link>
+          <Link to="/admin-login" className="inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-lg border border-brand-orange/40 text-brand-orange hover:bg-brand-orange/10 transition-colors">
+            <ShieldCheck size={15} /> Admin
+          </Link>
           <Link to="/signup" className="text-sm font-semibold px-4 py-2 rounded-lg bg-brand-black text-white hover:bg-black transition-colors">
             {t("nav_signup")}
           </Link>
@@ -64,6 +67,7 @@ export default function Navbar() {
           </div>
           <div className="flex gap-3 pt-2">
             <Link to="/login" className="flex-1 text-center text-sm font-semibold px-4 py-2 rounded-lg border border-black/15" onClick={() => setOpen(false)}>{t("nav_login")}</Link>
+            <Link to="/admin-login" className="flex-1 text-center text-sm font-semibold px-4 py-2 rounded-lg border border-brand-orange/40 text-brand-orange" onClick={() => setOpen(false)}>Admin</Link>
             <Link to="/signup" className="flex-1 text-center text-sm font-semibold px-4 py-2 rounded-lg bg-brand-black text-white" onClick={() => setOpen(false)}>{t("nav_signup")}</Link>
           </div>
         </div>

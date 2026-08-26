@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Search, SlidersHorizontal } from "lucide-react";
 import Navbar from "../components/Navbar";
@@ -10,17 +10,11 @@ import { useLanguage } from "../context/LanguageContext";
 
 export default function Services() {
   const [searchParams] = useSearchParams();
-  const [query, setQuery] = useState("");
+  const initialService = searchParams.get("service");
+  const initialQuery = services.find((service) => service.id === initialService)?.name || "";
+  const [query, setQuery] = useState(initialQuery);
   const [activeCategory, setActiveCategory] = useState("All");
   const { t, tCategory } = useLanguage();
-
-  useEffect(() => {
-    const serviceId = searchParams.get("service");
-    if (serviceId) {
-      const match = services.find((s) => s.id === serviceId);
-      if (match) setQuery(match.name);
-    }
-  }, [searchParams]);
 
   const filtered = useMemo(() => {
     return services.filter((s) => {

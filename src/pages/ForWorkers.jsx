@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import {
-  ShieldCheck, HeartPulse, Banknote, Umbrella, FileCheck2, PhoneCall,
+  ShieldCheck, HeartPulse, Banknote, Umbrella, PhoneCall,
   ArrowRight, CheckCircle2,
 } from "lucide-react";
 import Navbar from "../components/Navbar";

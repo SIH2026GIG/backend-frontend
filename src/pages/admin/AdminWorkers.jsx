@@ -1,14 +1,22 @@
-import { useState, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Search, Star } from "lucide-react";
 import AdminLayout from "../../components/AdminLayout";
 import { approvedWorkers } from "../../data/admin";
+import { api } from "../../lib/api";
 
 export default function AdminWorkers() {
   const [query, setQuery] = useState("");
+  const [workers, setWorkers] = useState(approvedWorkers);
+
+  useEffect(() => {
+    api("/admin/overview")
+      .then((data) => setWorkers(data.workers))
+      .catch(() => setWorkers(approvedWorkers));
+  }, []);
 
   const filtered = useMemo(
-    () => approvedWorkers.filter((w) => w.name.toLowerCase().includes(query.toLowerCase())),
-    [query]
+    () => workers.filter((w) => w.name.toLowerCase().includes(query.toLowerCase())),
+    [query, workers]
   );
 
   return (

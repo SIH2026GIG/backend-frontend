@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { User, Mail, Lock, Phone, Eye, EyeOff, ArrowRight } from "lucide-react";
 import AuthLayout from "../components/AuthLayout";
 import RoleToggle from "../components/RoleToggle";
+import { api, saveSession } from "../lib/api";
 
 export default function Signup() {
   const navigate = useNavigate();
@@ -15,7 +16,7 @@ export default function Signup() {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
@@ -28,11 +29,16 @@ export default function Signup() {
       return;
     }
 
-    // TODO: replace with real API call once backend is ready
-    console.log("Signup attempt:", { role, ...form });
-
-    // Workers go on to a verification/skill-profiling step; customers go straight in
-    navigate(role === "worker" ? "/worker-onboarding" : "/dashboard");
+    try {
+      const session = await api("/auth/signup", {
+        method: "POST",
+        body: JSON.stringify({ role, ...form }),
+      });
+      saveSession(session);
+      navigate(session.user.role === "worker" ? "/worker-onboarding" : "/dashboard");
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
   return (

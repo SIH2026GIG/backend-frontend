@@ -1,16 +1,24 @@
-import { useState, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import AdminLayout from "../../components/AdminLayout";
-import { allBookings } from "../../data/admin";
+import { allBookings as fallbackBookings } from "../../data/admin";
+import { api } from "../../lib/api";
 
 const tabs = ["All", "Confirmed", "Completed", "Cancelled"];
 
 export default function AdminBookings() {
   const [activeTab, setActiveTab] = useState("All");
+  const [bookings, setBookings] = useState(fallbackBookings);
+
+  useEffect(() => {
+    api("/admin/overview")
+      .then((data) => setBookings(data.bookings))
+      .catch(() => setBookings(fallbackBookings));
+  }, []);
 
   const filtered = useMemo(() => {
-    if (activeTab === "All") return allBookings;
-    return allBookings.filter((b) => b.status === activeTab.toLowerCase());
-  }, [activeTab]);
+    if (activeTab === "All") return bookings;
+    return bookings.filter((b) => b.status === activeTab.toLowerCase());
+  }, [activeTab, bookings]);
 
   return (
     <AdminLayout>
@@ -48,7 +56,7 @@ export default function AdminBookings() {
               <span className="text-xs text-brand-gray">#{b.id}</span>
               <span className="text-sm font-medium text-brand-black">{b.customer}</span>
               <span className="text-sm text-brand-ink">{b.service}</span>
-              <span className="text-sm text-brand-gray">{b.worker}</span>
+              <span className="text-sm text-brand-gray">{b.worker || b.workerName}</span>
               <span className="text-sm font-semibold text-brand-black">{b.amount}</span>
               <span>
                 <StatusPill status={b.status} />

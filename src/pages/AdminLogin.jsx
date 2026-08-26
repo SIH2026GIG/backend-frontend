@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Mail, Lock, Eye, EyeOff, ArrowRight, ShieldCheck } from "lucide-react";
+import { api } from "../lib/api";
 
 export default function AdminLogin() {
   const navigate = useNavigate();
@@ -10,7 +11,7 @@ export default function AdminLogin() {
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
@@ -19,10 +20,17 @@ export default function AdminLogin() {
       return;
     }
 
-    // TODO: replace with real cooperative-staff authentication once backend is ready
-    console.log("Admin login attempt:", form);
-    sessionStorage.setItem("aasra_admin_auth", "true");
-    navigate("/admin");
+    try {
+      const session = await api("/admin/login", {
+        method: "POST",
+        body: JSON.stringify(form),
+      });
+      sessionStorage.setItem("aasra_admin_auth", "true");
+      sessionStorage.setItem("aasra_admin_token", session.token);
+      navigate("/admin");
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
   return (

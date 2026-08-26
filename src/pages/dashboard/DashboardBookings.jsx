@@ -1,9 +1,10 @@
-import { useState, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MapPin, Clock, Phone, Star, CheckCircle2 } from "lucide-react";
 import DashboardLayout from "../../components/DashboardLayout";
 import StatusBadge from "../../components/StatusBadge";
 import RatingModal from "../../components/RatingModal";
-import { bookings } from "../../data/bookings";
+import { bookings as fallbackBookings } from "../../data/bookings";
+import { api } from "../../lib/api";
 
 const tabs = ["All", "Confirmed", "Completed", "Cancelled"];
 
@@ -11,14 +12,22 @@ export default function DashboardBookings() {
   const [activeTab, setActiveTab] = useState("All");
   const [ratingTarget, setRatingTarget] = useState(null);
   const [reviews, setReviews] = useState({}); // bookingId -> { rating, comment }
+  const [bookings, setBookings] = useState(fallbackBookings);
+
+  useEffect(() => {
+    api("/bookings").then(setBookings).catch(() => setBookings(fallbackBookings));
+  }, []);
 
   const filtered = useMemo(() => {
     if (activeTab === "All") return bookings;
     return bookings.filter((b) => b.status === activeTab.toLowerCase());
-  }, [activeTab]);
+  }, [activeTab, bookings]);
 
-  const handleReviewSubmit = ({ bookingId, rating, comment }) => {
-    // TODO: send to backend once available
+  const handleReviewSubmit = async ({ bookingId, rating, comment }) => {
+    await api("/reviews", {
+      method: "POST",
+      body: JSON.stringify({ bookingId, rating, comment }),
+    }).catch(() => null);
     setReviews((prev) => ({ ...prev, [bookingId]: { rating, comment } }));
     setRatingTarget(null);
   };

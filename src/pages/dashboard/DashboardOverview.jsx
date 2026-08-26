@@ -1,10 +1,18 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { CalendarClock, Wallet, ClipboardCheck, ArrowRight, MapPin, Clock } from "lucide-react";
 import DashboardLayout from "../../components/DashboardLayout";
 import StatusBadge from "../../components/StatusBadge";
-import { bookings } from "../../data/bookings";
+import { bookings as fallbackBookings } from "../../data/bookings";
+import { api } from "../../lib/api";
 
 export default function DashboardOverview() {
+  const [bookings, setBookings] = useState(fallbackBookings);
+
+  useEffect(() => {
+    api("/bookings").then(setBookings).catch(() => setBookings(fallbackBookings));
+  }, []);
+
   const upcoming = bookings.filter((b) => b.status === "confirmed");
   const completedCount = bookings.filter((b) => b.status === "completed").length;
 

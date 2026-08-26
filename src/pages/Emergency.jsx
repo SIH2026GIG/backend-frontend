@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
   AlertTriangle, MapPin, Phone, Zap, Wrench, Sparkles, HeartHandshake,
   ShieldQuestion, ArrowRight, Loader2, CheckCircle2, Star,
@@ -17,7 +17,6 @@ const urgentTypes = [
 ];
 
 export default function Emergency() {
-  const navigate = useNavigate();
   const [type, setType] = useState("");
   const [address, setAddress] = useState("");
   const [phone, setPhone] = useState("");

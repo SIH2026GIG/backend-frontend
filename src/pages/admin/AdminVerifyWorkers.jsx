@@ -1,13 +1,24 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, X, ShieldCheck, ShieldAlert, Building2, Clock } from "lucide-react";
 import AdminLayout from "../../components/AdminLayout";
 import { pendingApplications as initialApplications } from "../../data/admin";
+import { api } from "../../lib/api";
 
 export default function AdminVerifyWorkers() {
   const [applications, setApplications] = useState(initialApplications);
   const [decided, setDecided] = useState({}); // id -> "approved" | "rejected"
 
-  const handleDecision = (id, decision) => {
+  useEffect(() => {
+    api("/admin/overview")
+      .then((data) => setApplications(data.pendingApplications))
+      .catch(() => setApplications(initialApplications));
+  }, []);
+
+  const handleDecision = async (id, decision) => {
+    await api(`/admin/applications?id=${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify({ status: decision }),
+    }).catch(() => null);
     setDecided((prev) => ({ ...prev, [id]: decision }));
   };
 

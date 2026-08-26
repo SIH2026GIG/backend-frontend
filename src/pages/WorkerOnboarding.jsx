@@ -8,6 +8,7 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import Stepper from "../components/Stepper";
 import { skillOptions, experienceLevels } from "../data/skills";
+import { api } from "../lib/api";
 
 const steps = ["Details", "Skills", "Documents", "Submitted"];
 
@@ -34,7 +35,7 @@ export default function WorkerOnboarding() {
     );
   };
 
-  const goNext = () => {
+  const goNext = async () => {
     setError("");
     if (step === 1 && (!form.fullName || !form.address)) {
       setError("Please fill in your name and address.");
@@ -47,6 +48,25 @@ export default function WorkerOnboarding() {
     if (step === 3 && (!idFile || !certFile)) {
       setError("Please upload both your ID proof and skill certificate.");
       return;
+    }
+    if (step === 3) {
+      try {
+        await api("/worker-applications", {
+          method: "POST",
+          body: JSON.stringify({
+            ...form,
+            skills: selectedSkills.map((skillId) => skillOptions.find((skill) => skill.id === skillId)?.name || skillId),
+            experience,
+            documents: {
+              idProof: idFile?.name,
+              certificate: certFile?.name,
+            },
+          }),
+        });
+      } catch (err) {
+        setError(err.message);
+        return;
+      }
     }
     setStep((s) => Math.min(s + 1, 4));
   };
@@ -300,7 +320,7 @@ function StepSubmitted({ name, skills }) {
   );
 }
 
-function StatusRow({ label, done, pending }) {
+function StatusRow({ label, done }) {
   return (
     <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-lg bg-neutral-50 border border-black/5">
       {done ? (
